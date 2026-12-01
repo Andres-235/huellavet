@@ -1,0 +1,5 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Mis datos | HuellaVet{% endblock %}
+{% block content %}
+<div class="container-fluid px-0" style="max-width:850px"><h1 class="h3 mb-1">Mis datos</h1><p class="mb-4" style="color:var(--hv-text-muted)">Consulta de solo lectura. Para actualizar esta información, comunícate con recepción.</p><section class="card border-0 shadow-sm"><div class="card-body p-4"><dl class="row mb-0"><dt class="col-sm-4">Nombre</dt><dd class="col-sm-8">{{ persona.nombres }} {{ persona.apellidos }}</dd><dt class="col-sm-4">Documento</dt><dd class="col-sm-8">{{ persona.tipo_documento or '—' }} {{ persona.numero_documento or '' }}</dd><dt class="col-sm-4">Teléfono principal</dt><dd class="col-sm-8">{{ persona.telefono_principal or '—' }}</dd><dt class="col-sm-4">Teléfono secundario</dt><dd class="col-sm-8">{{ persona.telefono_secundario or '—' }}</dd><dt class="col-sm-4">Correo</dt><dd class="col-sm-8">{{ persona.correo or '—' }}</dd></dl></div></section></div>
+{% endblock %}

@@ -1,0 +1,19 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Cambiar contraseña | HuellaVet{% endblock %}
+{% block content %}
+<div class="container-fluid px-0" style="max-width:720px">
+  <h1 class="h3 mb-4">Cambiar contraseña</h1>
+  {% if error %}<div class="alert alert-danger" role="alert">{{ error }}</div>{% endif %}
+  {% with mensajes = get_flashed_messages(with_categories=true) %}{% for categoria, mensaje in mensajes %}<div class="alert alert-{{ categoria }}" role="status">{{ mensaje }}</div>{% endfor %}{% endwith %}
+  <section class="card border-0 shadow-sm"><div class="card-body p-4">
+    <form method="post" action="{{ url_for('usuarios.cambiar_contrasena') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div class="mb-3"><label class="form-label" for="contrasena_actual">Contraseña actual</label><input class="form-control" type="password" id="contrasena_actual" name="contrasena_actual" autocomplete="current-password" required></div>
+      <div class="mb-3"><label class="form-label" for="contrasena_nueva">Nueva contraseña</label><input class="form-control" type="password" id="contrasena_nueva" name="contrasena_nueva" minlength="8" maxlength="256" autocomplete="new-password" required><div class="form-text">Usa al menos 8 caracteres e incluye mayúscula, minúscula, número y símbolo.</div></div>
+      <div class="mb-4"><label class="form-label" for="confirmacion">Confirma la nueva contraseña</label><input class="form-control" type="password" id="confirmacion" name="confirmacion" minlength="8" maxlength="256" autocomplete="new-password" required></div>
+      <button class="btn btn-primary" type="submit">Guardar contraseña</button>
+      <a class="btn btn-outline-secondary ms-2" href="{{ url_for('usuarios.inicio') }}">Cancelar</a>
+    </form>
+  </div></section>
+</div>
+{% endblock %}

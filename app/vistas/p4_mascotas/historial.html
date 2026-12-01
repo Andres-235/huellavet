@@ -1,0 +1,14 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Historial clínico | HuellaVet{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4"><div><p class="text-uppercase small fw-semibold mb-1" style="color:var(--hv-primary)">Historial clínico</p><h1 class="h3 mb-0">{{ mascota.nombre }}</h1><p class="mb-0" style="color:var(--hv-text-muted)">{{ mascota.especie }}{% if mascota.raza %} · {{ mascota.raza }}{% endif %}</p></div><a class="btn btn-outline-secondary" href="{{ url_for('mascotas.listado') }}">Volver a mascotas</a></div>
+{% for atencion in atenciones %}
+<article class="card border-0 shadow-sm mb-3"><div class="card-body p-4">
+  <div class="d-flex flex-wrap justify-content-between gap-2"><h2 class="h5">Atención del {{ atencion.fecha.strftime('%d/%m/%Y') }}</h2><span class="badge text-bg-light">{{ atencion.estado }}</span></div>
+  <p class="small" style="color:var(--hv-text-muted)">Profesional: {{ atencion.profesional }} · Inicio: {{ atencion.hora_inicio }}{% if atencion.hora_fin %} · Fin: {{ atencion.hora_fin }}{% endif %}{% if atencion.peso_kg %} · Peso: {{ atencion.peso_kg }} kg{% endif %}</p>
+  <h3 class="h6">Observaciones clínicas</h3><p>{{ atencion.observaciones or 'Sin observaciones registradas.' }}</p><a class="btn btn-sm btn-outline-primary mb-3" href="{{ url_for('atenciones.detalle', id_atencion=atencion.id_atencion) }}">Ver detalle clínico</a>
+  {% if atencion.anamnesis %}<details class="mb-2"><summary class="fw-semibold">Anamnesis</summary><dl class="row mt-2 mb-0">{% for campo, valor in atencion.anamnesis.items() %}<dt class="col-sm-4 text-capitalize">{{ campo.replace('_',' ') }}</dt><dd class="col-sm-8">{{ valor }}</dd>{% endfor %}</dl></details>{% endif %}
+  {% if atencion.examen %}<details><summary class="fw-semibold">Examen físico general</summary><dl class="row mt-2 mb-0">{% for campo, valor in atencion.examen.items() %}<dt class="col-sm-4 text-capitalize">{{ campo.replace('_',' ') }}</dt><dd class="col-sm-8">{{ valor }}</dd>{% endfor %}</dl></details>{% endif %}
+</div></article>
+{% else %}<div class="card border-0 shadow-sm"><div class="card-body p-4">No hay atenciones registradas para esta mascota.</div></div>{% endfor %}
+{% endblock %}

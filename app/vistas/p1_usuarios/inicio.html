@@ -1,0 +1,66 @@
+{% extends 'layouts/base.html' %}
+{% block title %}Inicio | HuellaVet{% endblock %}
+{% block content %}
+{% set usuario = usuario|default(session.get('usuario', {}), true) %}
+{% set resumen = resumen|default({}, true) %}
+{% set citas_resumen = citas_resumen|default(citas|default([], true), true) %}
+{% set fecha_actual = fecha_actual|default('', true) %}
+{% set dashboard_kpis = dashboard_kpis|default([], true) %}
+{% set rol = usuario.rol|default(usuario.nombre_rol|default('')) %}
+{% set cards = dashboard_kpis|default([]) %}
+{% set role_subtitle = {
+  'Administrador': 'Aquí tienes el resumen general de la clínica.',
+  'Recepcionista': 'Consulta la actividad y las citas de la clínica.',
+  'Profesional Veterinario': 'Este es el resumen de tu actividad clínica.',
+  'Propietario': 'Consulta aquí la información de tus mascotas y citas.'
+} %}
+<div class="hv-dashboard">
+  <section class="hv-dashboard-heading">
+    <div><p class="hv-eyebrow">PANEL PRINCIPAL</p><h1>¡Bienvenido, {{ usuario.nombre|default('') }}!</h1><p class="hv-dashboard-subtitle">{{ role_subtitle.get(rol, 'Resumen de actividad de HuellaVet.') }}</p></div>
+    <div class="hv-date-card"><i class="bi bi-calendar3"></i><span><small>Hoy</small><strong>{{ fecha_actual|default('') }}</strong></span></div>
+  </section>
+
+  {% if not cards %}
+    {% if rol in ['Administrador', 'Recepcionista'] %}
+      {% set cards = [
+        {'label':'Usuarios y propietarios','value':resumen.usuarios_propietarios|default(0),'icon':'bi-people','tone':'mint'},
+        {'label':'Profesionales activos','value':resumen.profesionales_activos|default(0),'icon':'bi-heart-pulse','tone':'blue'},
+        {'label':'Mascotas registradas','value':resumen.mascotas_registradas|default(0),'icon':'bi-emoji-smile','tone':'peach'},
+        {'label':'Citas de hoy','value':resumen.citas_hoy|default(0),'icon':'bi-calendar-check','tone':'violet'}
+      ] %}
+    {% elif rol == 'Profesional Veterinario' %}
+      {% set cards = [
+        {'label':'Citas en espera hoy','value':resumen.citas_espera_hoy|default(0),'icon':'bi-hourglass-split','tone':'mint'},
+        {'label':'En atención','value':resumen.en_atencion|default(0),'icon':'bi-activity','tone':'blue'},
+        {'label':'Atendidas hoy','value':resumen.atendidas_hoy|default(0),'icon':'bi-clipboard2-check','tone':'peach'},
+        {'label':'Total atendidas','value':resumen.total_atendidas|default(0),'icon':'bi-journal-medical','tone':'violet'}
+      ] %}
+    {% else %}
+      {% set cards = [
+        {'label':'Mis mascotas','value':resumen.mis_mascotas|default(0),'icon':'bi-emoji-smile','tone':'mint'},
+        {'label':'Citas pendientes','value':resumen.citas_pendientes|default(0),'icon':'bi-hourglass-split','tone':'blue'},
+        {'label':'Citas programadas','value':resumen.citas_programadas|default(0),'icon':'bi-calendar-check','tone':'peach'},
+        {'label':'Atenciones','value':resumen.atenciones|default(0),'icon':'bi-journal-medical','tone':'violet'}
+      ] %}
+    {% endif %}
+  {% endif %}
+  <section class="hv-kpi-grid" aria-label="Indicadores principales">
+    {% for card in cards %}<article class="hv-kpi-card"><span class="hv-kpi-icon {{ card.tone|default('mint') }}"><i class="bi {{ card.icon|default('bi-bar-chart') }}"></i></span><div><span class="hv-kpi-label">{{ card.label }}</span><strong class="hv-kpi-value">{{ card.value|default(0) }}</strong></div></article>{% endfor %}
+  </section>
+
+  <section class="hv-activity-card">
+    <div class="hv-section-heading"><div><h2>{{ 'Actividad reciente' if rol == 'Profesional Veterinario' else 'Próximas citas' }}</h2><p>{{ 'Tus atenciones y citas recientes' if rol == 'Profesional Veterinario' else 'Citas próximas y su estado actual' }}</p></div><a class="hv-view-all" href="{{ url_agenda|default('#') }}">Ver agenda <i class="bi bi-arrow-up-right"></i></a></div>
+    <div class="table-responsive">
+      <table class="table hv-dashboard-table align-middle mb-0">
+        <thead><tr>{% if rol != 'Propietario' %}<th>Mascota / paciente</th>{% else %}<th>Mascota</th>{% endif %}<th>Fecha y hora</th><th>{% if rol == 'Propietario' %}Profesional{% else %}{{ 'Propietario' if rol in ['Administrador','Recepcionista'] else 'Motivo' }}{% endif %}</th><th>Estado</th></tr></thead>
+        <tbody>
+          {% for cita in citas_resumen|default([]) %}
+            {% set estado = cita.estado|default('') %}
+            <tr><td><strong>{{ cita.nombre_mascota|default(cita.mascota|default('—'), true) }}</strong><small class="d-block text-muted">{{ cita.tipo_cita|default('', true) }}</small></td><td>{{ cita.fecha_hora|default(cita.fecha_programada|default('—', true), true) }}</td><td>{{ cita.nombre_persona|default(cita.profesional|default(cita.motivo|default('—', true), true), true) }}</td><td><span class="hv-status-badge estado-{{ estado|lower|replace(' ', '-')|replace('ó','o')|replace('í','i') }}">{{ estado|default('Sin estado', true) }}</span></td></tr>
+          {% else %}<tr><td colspan="4" class="hv-empty-state"><i class="bi bi-calendar2-check"></i><span>No hay citas recientes para mostrar.</span></td></tr>{% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>
+{% endblock %}
