@@ -1,10 +1,12 @@
 """Inicialización de HuellaVet."""
 from flask import Flask, redirect, url_for
+from werkzeug.middleware.proxy_fix import ProxyFix
 
 
 def create_app(config_object="app.config.Config"):
     app = Flask(__name__, template_folder="vistas", static_folder="static")
     app.config.from_object(config_object)
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
     from app.compartido.navegacion import registrar_contexto_navegacion
     from app.modulos.p1_usuarios.controlador import bp as usuarios_bp
