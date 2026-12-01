@@ -50,6 +50,8 @@ def login():
                 _token_csrf()
                 return redirect(url_for("usuarios.inicio"))
             error = True
+    if error:
+        flash("No fue posible iniciar sesión. Verifica tus datos e inténtalo de nuevo.", "error")
     return render_template("p1_usuarios/login.html", error=error, csrf_token=_token_csrf())
 
 
