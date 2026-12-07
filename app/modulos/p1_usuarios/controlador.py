@@ -131,7 +131,7 @@ def gestion_usuarios():
 @rol_requerido("Administrador", "Recepcionista")
 def crear_usuario():
     rol_actor = session.get("rol")
-    roles = (sorted(servicio.ROLES_INTERNOS) if rol_actor == "Administrador" else [servicio.ROL_PROPIETARIO])
+    roles = servicio.roles_para_creacion(rol_actor)
     error = None
     if request.method == "POST":
         if not _csrf_valido():
@@ -141,7 +141,7 @@ def crear_usuario():
                 "tipo_documento", "numero_documento", "nombres", "apellidos", "telefono_principal",
                 "telefono_secundario", "correo")}
             ok, mensaje = servicio.crear_cuenta(persona, request.form.get("username", ""),
-                request.form.get("password", ""), request.form.get("rol", ""),
+                request.form.get("password", ""), request.form.get("id_rol", ""),
                 session["id_usuario"], rol_actor or "")
             if ok:
                 flash(mensaje, "success")

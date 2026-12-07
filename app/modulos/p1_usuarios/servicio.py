@@ -37,6 +37,7 @@ def cambiar_contrasena(id_usuario: int, actual: str, nueva: str, confirmacion: s
 
 ROLES_INTERNOS = {"Administrador", "Recepcionista", "Profesional Veterinario"}
 ROL_PROPIETARIO = "Propietario"
+ROLES_SISTEMA = ROLES_INTERNOS | {ROL_PROPIETARIO}
 
 
 def listar_usuarios(termino: str, pagina: int, por_pagina: int = 10):
@@ -47,7 +48,13 @@ def roles_disponibles():
     return repositorio.listar_roles()
 
 
-def crear_cuenta(persona: dict, username: str, password: str, rol: str,
+def roles_para_creacion(rol_actor: str) -> list[dict]:
+    """Devuelve roles del catálogo que el actor está autorizado a asignar."""
+    permitidos = ROLES_SISTEMA if rol_actor == "Administrador" else {ROL_PROPIETARIO}
+    return [rol for rol in repositorio.listar_roles() if rol["nombre"] in permitidos]
+
+
+def crear_cuenta(persona: dict, username: str, password: str, id_rol,
                  actor_id: int, rol_actor: str) -> tuple[bool, str]:
     # El rol se consulta de nuevo en BD; la sesión puede haber quedado obsoleta
     # tras un cambio de permisos realizado por otro administrador.
@@ -59,16 +66,16 @@ def crear_cuenta(persona: dict, username: str, password: str, rol: str,
     if not valido:
         return False, error or "Datos de cuenta no válidos."
     if rol_actor == "Administrador":
-        roles_permitidos = ROLES_INTERNOS
+        roles_permitidos = ROLES_SISTEMA
     elif rol_actor == "Recepcionista":
         roles_permitidos = {ROL_PROPIETARIO}
     else:
         return False, "No tienes permisos para crear cuentas."
-    if rol not in roles_permitidos:
-        return False, "No puedes crear una cuenta con ese rol."
-    id_rol = repositorio.rol_id_por_nombre(rol)
-    if id_rol is None:
-        return False, "El rol solicitado no está configurado."
+    valido, id_rol, rol = validaciones.validar_id_rol(
+        id_rol, repositorio.listar_roles(), roles_permitidos
+    )
+    if not valido:
+        return False, "El rol solicitado no es válido o no está permitido."
     try:
         repositorio.crear_persona_y_usuario(persona, username.strip(), generate_password_hash(password), id_rol, actor_id)
     except Exception as exc:

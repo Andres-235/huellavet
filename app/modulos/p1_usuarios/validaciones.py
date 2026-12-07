@@ -54,3 +54,15 @@ def validar_cuenta(username: str, password: str) -> tuple[bool, str | None]:
 
 def validar_estado(estado: str) -> bool:
     return estado in {"activo", "inactivo"}
+
+
+def validar_id_rol(id_rol, roles_disponibles: list[dict], roles_permitidos: set[str]):
+    """Valida que el ID del formulario exista y corresponda a un rol autorizado."""
+    try:
+        id_rol = int(id_rol)
+    except (TypeError, ValueError):
+        return False, None, None
+    rol = next((item for item in roles_disponibles if item.get("id_rol") == id_rol), None)
+    if rol is None or rol.get("nombre") not in roles_permitidos:
+        return False, None, None
+    return True, id_rol, rol["nombre"]
